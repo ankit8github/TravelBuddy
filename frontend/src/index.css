@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply font-body text-sand-200 antialiased;
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* Markdown content in chat */
+.chat-markdown h1 {
+  @apply text-xl font-display font-semibold text-white mt-4 mb-2 first:mt-0;
+}
+.chat-markdown h2 {
+  @apply text-lg font-display font-semibold text-wander-200 mt-3 mb-2;
+}
+.chat-markdown h3 {
+  @apply text-base font-display font-medium text-wander-100 mt-2 mb-1;
+}
+.chat-markdown p {
+  @apply my-2 text-sand-200 leading-relaxed;
+}
+.chat-markdown ul, .chat-markdown ol {
+  @apply my-2 pl-5 space-y-1;
+}
+.chat-markdown ul {
+  list-style-type: disc;
+}
+.chat-markdown ol {
+  list-style-type: decimal;
+}
+.chat-markdown li {
+  @apply text-sand-200;
+}
+.chat-markdown strong {
+  @apply font-semibold text-white;
+}
+.chat-markdown a {
+  @apply text-wander-400 hover:text-wander-300 underline;
+}
+.chat-markdown hr {
+  @apply border-sand-300/40 my-4;
+}
+.chat-markdown blockquote {
+  @apply border-l-4 border-wander-500 pl-4 my-2 text-sand-300 italic;
+}

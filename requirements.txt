@@ -1,0 +1,29 @@
+# Core
+fastapi
+uvicorn
+python-dotenv
+pydantic
+httpx
+requests
+
+# LangChain Core
+langchain
+langchain-core
+langchain-community
+langchain-experimental
+
+# LLM Integrations (CORRECT NAMES)
+langchain-groq
+langchain-google-genai
+langchain-openai
+langchain-google-community
+langchain-tavily
+
+# LangGraph
+langgraph
+
+# Google Places extra
+langchain-google-community[places]
+
+# Local project install
+-e .
