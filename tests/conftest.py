@@ -17,6 +17,12 @@ os.environ.setdefault("GEOAPIFY_API_KEY", "test-geoapify-key")
 os.environ.setdefault("OPEN_WEATHER_API_KEY", "test-weather-key")
 os.environ.setdefault("EXCHANGE_RATE_API_KEY", "test-exchange-key")
 os.environ.setdefault("TAVILY_API_KEY", "test-tavily-key")
+# Keep main.py's import-time default-service wiring away from a developer's
+# configured PostgreSQL instance. The autouse fixture below replaces those
+# defaults with a fresh SQLite-backed application store for every test.
+# load_dotenv() in main.py does not overwrite an explicitly-set environment
+# variable, including this intentionally empty value.
+os.environ["DATABASE_URL"] = ""
 
 
 # ---------------------------------------------------------------------------
@@ -41,8 +47,64 @@ os.environ.setdefault("TAVILY_API_KEY", "test-tavily-key")
 # ---------------------------------------------------------------------------
 
 @pytest.fixture(autouse=True)
-def _reset_rate_limit_state():
+def _isolated_application_state(monkeypatch):
+    """Give every application test one shared, throwaway SQLite store.
+
+    Auth users/sessions, conversation sessions/messages, and trip plans must
+    share a factory because their ORM records are related by foreign keys.
+    Patching the application instances here keeps this strictly test-only;
+    production still builds its services from DATABASE_URL as before.
+    """
     import main
+    from db import base
+    from db.base import make_sqlite_session_factory
+    from repositories.auth_session_repository import SqlAlchemyAuthSessionRepository
+    from repositories.conversation_message_repository import (
+        SqlAlchemyConversationMessageRepository,
+    )
+    from repositories.conversation_session_repository import (
+        SqlAlchemyConversationSessionRepository,
+    )
+    from repositories.trip_plan_repository import SqlAlchemyTripPlanRepository
+    from repositories.user_repository import SqlAlchemyUserRepository
+    from services.auth_service import AuthService
+    from services.conversation_message_service import ConversationMessageService
+    from services.session_service import ConversationSessionService
+    from services.trip_plan_service import TripPlanService
+
+    session_factory = make_sqlite_session_factory()
+
+    monkeypatch.setattr(
+        main,
+        "auth_service",
+        AuthService(
+            SqlAlchemyUserRepository(session_factory),
+            SqlAlchemyAuthSessionRepository(session_factory),
+            main.auth_service._session_ttl,
+        ),
+    )
+    monkeypatch.setattr(
+        main,
+        "conversation_session_service",
+        ConversationSessionService(
+            SqlAlchemyConversationSessionRepository(session_factory),
+        ),
+    )
+    monkeypatch.setattr(
+        main,
+        "conversation_message_service",
+        ConversationMessageService(
+            SqlAlchemyConversationMessageRepository(session_factory),
+        ),
+    )
+    monkeypatch.setattr(
+        main,
+        "trip_plan_service",
+        TripPlanService(SqlAlchemyTripPlanRepository(session_factory)),
+    )
+    # A small number of tests perform an operator-style SQL update through
+    # db.base.get_session_factory(); route that access to this same database.
+    monkeypatch.setattr(base, "get_session_factory", lambda: session_factory)
 
     main._rate_limit_hits.clear()
     yield

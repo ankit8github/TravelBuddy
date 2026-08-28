@@ -183,6 +183,34 @@ class GeoapifyPlaceSearchTool:
     def search_activities(self, place: str, lat: Optional[float] = None, lon: Optional[float] = None):
         return self._search(place, "entertainment", lat, lon)
 
+    def search_activities_by_focus(
+        self,
+        place: str,
+        focus: str,
+        lat: Optional[float] = None,
+        lon: Optional[float] = None,
+    ):
+        """Search Geoapify using a deterministic travel-focus taxonomy.
+
+        The caller is responsible for normalizing the user's natural-language
+        focus before calling this method. Unknown focuses intentionally return
+        an empty list rather than falling back to a generic category.
+        """
+        focus_categories = {
+            "historical": "tourism.sights",
+            "nature": "natural,leisure.park,leisure.park.nature_reserve",
+            "food": "catering.restaurant,catering.cafe",
+            "culture": "tourism.sights",
+            "shopping": "commercial.shopping_mall,commercial.marketplace",
+            "relaxation": "leisure.park,leisure.spa,beach",
+        }
+
+        categories = focus_categories.get(focus)
+        if not categories:
+            return []
+
+        return self._search(place, categories, lat, lon)
+
     def search_transportation(self, place: str, lat: Optional[float] = None, lon: Optional[float] = None):
         # "public_transport" is NOT a valid Geoapify category (confirmed
         # against current docs) - that was the second guaranteed-400 bug

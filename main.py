@@ -736,19 +736,40 @@ def _try_trip_modification(user_id, session_id: str, question: str, intent, requ
         )
 
     new_activity_candidates: list[dict] = []
-    if intent.kind == "add_activities_to_day":
+    if intent.kind in {"add_activities_to_day", "day_focus"}:
         try:
             if metrics is not None:
                 metrics.tool_calls += 1
-            new_activity_candidates = graph_builder.place_search_tools.geoapify_search.search_activities(
-                active_plan.request.destination,
-                active_plan.destination_latitude,
-                active_plan.destination_longitude,
-            ) or []
+
+            if intent.kind == "day_focus":
+                from utils.trip_modification import _normalize_focus
+
+                normalized_focus = _normalize_focus(intent.focus)
+
+                new_activity_candidates = (
+                    graph_builder.place_search_tools.geoapify_search.search_activities_by_focus(
+                        active_plan.request.destination,
+                        normalized_focus,
+                        active_plan.destination_latitude,
+                        active_plan.destination_longitude,
+                    )
+                    if normalized_focus
+                    else []
+                ) or []
+            else:
+                new_activity_candidates = (
+                    graph_builder.place_search_tools.geoapify_search.search_activities(
+                        active_plan.request.destination,
+                        active_plan.destination_latitude,
+                        active_plan.destination_longitude,
+                    )
+                    or []
+                )
         except Exception as e:
             logger.warning(
                 "request_id=%s fetching new activities for modification failed, proceeding with none: %s",
-                request_id, redact_secrets(str(e)),
+                request_id,
+                redact_secrets(str(e)),
             )
 
     try:

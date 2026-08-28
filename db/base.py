@@ -19,6 +19,7 @@ from typing import Optional
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 class Base(DeclarativeBase):
@@ -115,6 +116,12 @@ def make_sqlite_session_factory(url: str = "sqlite:///:memory:") -> sessionmaker
     # import (db.models imports db.base.Base).
     from db import models  # noqa: F401  (registers TripPlanRecord on Base.metadata)
 
-    engine = create_engine(url, future=True)
+    engine = create_engine(
+        url,
+        future=True,
+        poolclass=StaticPool,
+        connect_args={"check_same_thread": False},
+    )
+
     Base.metadata.create_all(engine)
     return sessionmaker(bind=engine, expire_on_commit=False, future=True)

@@ -62,6 +62,10 @@ from schemas.trip import Activity, Place, Source, TripDay, TripPlan
 # general natural-language understanding layer; anything that doesn't
 # match one of these falls through to the existing ReAct agent unchanged.
 _DAY_CHEAPER_RE = re.compile(r"\bmake\s+day\s+(\d+)\s+cheaper\b", re.IGNORECASE)
+_DAY_FOCUS_RE = re.compile(
+    r"\bchange\s+day\s+(\d+)\s+to\s+focus\s+on\s+(.+?)(?:\s+and\s+keep\s+the\s+total\s+budget\s+(.+?))?[.!?]?$",
+    re.IGNORECASE,
+)
 _REMOVE_RESTAURANT_RE = re.compile(r"\bremove\s+(?:the\s+)?restaurant\s+(?:from\s+)?day\s+(\d+)\b", re.IGNORECASE)
 _ADD_ACTIVITIES_RE = re.compile(r"\badd\s+(?:more\s+)?activit(?:y|ies)\s+(?:to\s+)?day\s+(\d+)\b", re.IGNORECASE)
 _TRIP_CHEAPER_RE = re.compile(r"\bmake\s+(?:the\s+)?(?:whole|entire)?\s*trip\s+cheaper\b", re.IGNORECASE)
@@ -73,9 +77,10 @@ MAX_ACTIVITIES_ADDED_PER_REQUEST = 2
 
 @dataclass
 class TripModificationIntent:
-    kind: str  # "day_cheaper" | "trip_cheaper" | "remove_restaurant_from_day" | "add_activities_to_day"
+    kind: str
     day_number: Optional[int] = None
-
+    focus: Optional[str] = None
+    budget_style: Optional[str] = None
 
 class DayNotFoundError(ValueError):
     """Raised when the requested day number doesn't exist in the plan -
@@ -96,6 +101,14 @@ def match_trip_modification(text: str) -> Optional[TripModificationIntent]:
     existed)."""
     if not text or not text.strip():
         return None
+    m = _DAY_FOCUS_RE.search(text)
+    if m:
+        return TripModificationIntent(
+            kind="day_focus",
+            day_number=int(m.group(1)),
+            focus=m.group(2).strip(),
+            budget_style=m.group(3).strip() if m.group(3) else None,
+        )
 
     m = _DAY_CHEAPER_RE.search(text)
     if m:
@@ -336,7 +349,107 @@ def _recompute_budget(plan: TripPlan) -> None:
     plan.budget.total_estimated = hotel_cost + activity_total
     plan.budget.daily_average = plan.budget.total_estimated / duration if duration else plan.budget.total_estimated
 
+FOCUS_KEYWORDS = {
+    "historical": (
+        "historic", "historical", "heritage", "monument", "museum",
+        "fort", "palace", "memorial", "temple", "mosque", "tomb",
+        "observatory", "architecture",
+    ),
+    "nature": (
+        "nature", "park", "garden", "lake", "forest", "wildlife",
+        "botanical", "outdoor", "waterfall",
+    ),
+    "food": (
+        "food", "culinary", "restaurant", "market", "cafe",
+        "street food", "cuisine",
+    ),
+    "culture": (
+        "culture", "cultural", "art", "gallery", "theatre",
+        "theater", "craft", "heritage",
+    ),
+    "shopping": (
+        "shopping", "market", "bazaar", "mall", "souvenir",
+    ),
+    "relaxation": (
+        "relax", "relaxation", "spa", "wellness", "beach",
+        "leisure", "calm",
+    ),
+}
 
+
+def _normalize_focus(focus: Optional[str]) -> Optional[str]:
+    """Map natural-language focus text to a small deterministic taxonomy."""
+    if not focus:
+        return None
+
+    text = focus.strip().lower()
+
+    # Check longer/more specific concepts first.
+    for canonical, keywords in FOCUS_KEYWORDS.items():
+        if any(keyword in text for keyword in keywords):
+            return canonical
+
+    return None
+
+
+def _focus_score(candidate: dict, focus: str) -> int:
+    """Score a live place candidate against a normalized focus.
+
+    This is intentionally deterministic. No LLM is used to decide whether
+    a returned place belongs to the requested focus.
+    """
+    keywords = FOCUS_KEYWORDS.get(focus, ())
+    if not keywords:
+        return 0
+
+    searchable = " ".join(
+        str(candidate.get(field) or "")
+        for field in ("name", "category", "address")
+    ).lower()
+
+    return sum(1 for keyword in keywords if keyword in searchable)
+
+
+def _select_focus_candidates(
+    plan: TripPlan,
+    day: TripDay,
+    focus: Optional[str],
+    raw_candidates: list[dict],
+) -> list[dict]:
+    """Return live candidates that best match the requested focus.
+
+    Candidates already used elsewhere in the trip are excluded. Candidates
+    without a usable name are ignored. No fabricated place is ever created.
+    """
+    normalized_focus = _normalize_focus(focus)
+    if not normalized_focus:
+        return []
+
+    used_names = {
+        place.name.strip().lower()
+        for place in plan.all_places
+    }
+
+    scored: list[tuple[int, int, dict]] = []
+
+    for index, candidate in enumerate(raw_candidates):
+        if not isinstance(candidate, dict):
+            continue
+
+        name = str(candidate.get("name") or "").strip()
+        if not name or name.lower() in used_names:
+            continue
+
+        score = _focus_score(candidate, normalized_focus)
+        if score <= 0:
+            continue
+
+        # Preserve API ordering as the deterministic tie-breaker.
+        scored.append((score, -index, candidate))
+
+    scored.sort(key=lambda item: (-item[0], -item[1]))
+
+    return [candidate for _, _, candidate in scored]
 def apply_trip_modification(
     plan: TripPlan, intent: TripModificationIntent, *, new_activity_candidates: Optional[list[dict]] = None,
 ) -> tuple[TripPlan, str]:
@@ -363,7 +476,127 @@ def apply_trip_modification(
     trip_before = plan.budget.total_estimated or 0.0
     plan = plan.model_copy(deep=True)
     style = plan.request.budget_style or DEFAULT_BUDGET_STYLE
+    if intent.kind == "day_focus":
+        day = _find_day(plan, intent.day_number)
 
+        normalized_focus = _normalize_focus(intent.focus)
+        if normalized_focus is None:
+            return plan, (
+                f"I couldn't map '{intent.focus}' to a supported travel focus. "
+                "Try historical, nature, food, culture, shopping, or relaxation."
+            )
+
+        candidates = _select_focus_candidates(
+            plan,
+            day,
+            intent.focus,
+            new_activity_candidates or [],
+        )
+
+        if not candidates:
+            return plan, (
+                f"I couldn't find suitable live {normalized_focus} places "
+                f"for Day {intent.day_number}. No changes were made."
+            )
+
+        day_before = day.total_cost
+
+        # Preserve the day's non-activity structure while replacing its
+        # sightseeing/activity picks with source-backed candidates.
+        existing_activities = list(day.activities)
+
+        # Keep restaurant/food entries intact. The current schema marks
+        # restaurants through the activity's place/category information.
+        preserved: list[Activity] = []
+        for activity in existing_activities:
+            category = (activity.place.category or "").lower()
+            title = activity.title.lower()
+
+            is_restaurant = (
+                "restaurant" in category
+                or "catering" in category
+                or "restaurant" in title
+                or "cafe" in title
+            )
+
+            if is_restaurant:
+                preserved.append(activity)
+
+        style = plan.request.budget_style or DEFAULT_BUDGET_STYLE
+        focus_activities: list[Activity] = []
+
+        for candidate in candidates[:MAX_ACTIVITIES_ADDED_PER_REQUEST]:
+            name = str(candidate.get("name") or "").strip()
+            if not name:
+                continue
+
+            lat = candidate.get("lat")
+            lon = candidate.get("lon")
+            address = candidate.get("address")
+            source_tool = candidate.get("source") or "geoapify"
+
+            place = Place(
+                name=name,
+                category="activity",
+                latitude=lat,
+                longitude=lon,
+                address=address,
+                source=Source(
+                    tool=source_tool,
+                    query=f"{normalized_focus} places",
+                ),
+            )
+
+            focus_activities.append(
+                Activity(
+                    title=name,
+                    place=place,
+                    estimated_cost=ACTIVITY_COST_ESTIMATE_USD.get(
+                        style,
+                        ACTIVITY_COST_ESTIMATE_USD[DEFAULT_BUDGET_STYLE],
+                    ),
+                    currency="USD",
+                    notes=(
+                        f"{normalized_focus.title()} activity pick "
+                        "(source-backed; cost is an estimate, not a live price)"
+                    ),
+                    source=Source(
+                        tool="heuristic_estimate",
+                        query=f"activity cost for {style.value}",
+                    ),
+                )
+            )
+
+        if not focus_activities:
+            return plan, (
+                f"I couldn't create suitable {normalized_focus} activities "
+                f"for Day {intent.day_number}. No changes were made."
+            )
+
+        day.activities = preserved + focus_activities
+
+        _recompute_budget(plan)
+
+        lines = [
+            f"### Day {intent.day_number} updated",
+            f"Refocused the day around **{normalized_focus}**.",
+            (
+                f"- Activities: {len(focus_activities)} "
+                f"source-backed place{'s' if len(focus_activities) != 1 else ''}"
+            ),
+            (
+                f"- Day {intent.day_number}: "
+                f"{_fmt_money(day_before)} → {_fmt_money(day.total_cost)}"
+            ),
+            (
+                f"- Trip total: "
+                f"{_fmt_money(trip_before)} → "
+                f"{_fmt_money(plan.budget.total_estimated)}"
+            ),
+            "Your updated itinerary is saved.",
+        ]
+
+        return plan, "\n".join(lines)
     if intent.kind == "day_cheaper":
         day = _find_day(plan, intent.day_number)
         day_before = day.total_cost

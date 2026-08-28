@@ -20,10 +20,490 @@ interface Message {
   timestamp: Date;
 }
 
+type View = "home" | "planner";
+
+const stories = [
+  {
+    category: "SLOW TRAVEL",
+    title: "The quiet side of Goa",
+    description:
+      "Beyond the beaches: old villages, Portuguese architecture and long afternoons by the coast.",
+    image:
+      "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1400&q=85",
+  },
+  {
+    category: "ESCAPES",
+    title: "Three days somewhere beautiful",
+    description:
+      "A little time away can change the way you see a place — and yourself.",
+    image:
+      "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    category: "TRAVEL NOTES",
+    title: "Leave room for the unexpected",
+    description:
+      "The best journeys are rarely the ones planned down to the last minute.",
+    image:
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
+  },
+];
+
+const destinations = [
+  {
+    name: "Goa",
+    country: "India",
+    image:
+      "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Rajasthan",
+    country: "India",
+    image:
+      "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Kerala",
+    country: "India",
+    image:
+      "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Japan",
+    country: "Asia",
+    image:
+      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Portugal",
+    country: "Europe",
+    image:
+      "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Vietnam",
+    country: "Asia",
+    image:
+      "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=900&q=85",
+  },
+];
+
+function Header({
+  user,
+  onPlan,
+  onSignIn,
+  onLogout,
+}: {
+  user: User | null;
+  onPlan: () => void;
+  onSignIn: () => void;
+  onLogout: () => void;
+}) {
+  return (
+    <header className="editorial-header">
+      <div className="editorial-header-inner">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <img
+            className="brand-logo"
+            src="/travelbuddy-logo.png"
+            alt="TRAVELBUDDY"
+          />
+        </button>
+
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a href="#journal">Journal</a>
+          <a href="#destinations">Destinations</a>
+          <button type="button" className="primary-button header-plan" onClick={onPlan}>
+            PLAN YOUR TRIP
+          </button>
+        </nav>
+
+        <div className="header-actions">
+          {user ? (
+            <>
+              <button
+                type="button"
+                className="header-link saved-link"
+                onClick={onPlan}
+              >
+                My trips
+              </button>
+
+              <button
+                type="button"
+                className="header-outline"
+                onClick={onLogout}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="header-outline"
+              onClick={onSignIn}
+            >
+              Sign in
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function HomePage({
+  onPlan,
+}: {
+  onPlan: () => void;
+}) {
+  return (
+    <div className="site-page">
+     <section className="hero-section">
+  <div className="hero-editorial-copy">
+    <p className="eyebrow">THE TRAVEL JOURNAL · 2026</p>
+
+    <h1>
+      Go somewhere
+      <br />
+      <em>worth remembering.</em>
+    </h1>
+
+    <p className="hero-description">
+      Discover places, collect ideas and let TravelBuddy shape
+      the journey around you.
+    </p>
+
+    <div className="hero-proposition">
+      <p className="hero-proposition-title">YOUR TRIP. PLANNED BY AI.</p>
+      <p>
+        Tell TravelBuddy where you want to go, how you want to travel,
+        and what matters to you. TravelBuddy turns your idea into a
+        personalized itinerary using live travel data.
+      </p>
+      <p className="hero-proposition-origin">FROM IDEA TO ITINERARY.</p>
+      <p className="hero-proposition-detail">
+        TravelBuddy understands your request, gathers relevant live travel
+        information, and builds a trip around your preferences.
+      </p>
+      <span>AI PLANNING · LIVE TRAVEL DATA · PERSONALIZED ITINERARIES</span>
+    </div>
+
+    <div className="hero-actions">
+      <button
+        type="button"
+        className="primary-button hero-primary"
+        onClick={onPlan}
+      >
+        PLAN YOUR TRIP
+        <span aria-hidden="true">↗</span>
+      </button>
+
+      <a href="#journal" className="text-button">
+        Explore the journal
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+
+    <div className="hero-note">
+      <span>INTELLIGENT PLANNING</span>
+      <span>LIVE TRAVEL DATA</span>
+      <span>BUILT AROUND YOU</span>
+    </div>
+  </div>
+
+  <div className="hero-visual">
+    <div className="hero-image-frame">
+      <img
+        className="hero-image"
+        src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1800&q=90"
+        alt="Coastline in Goa, India"
+      />
+    </div>
+
+    <div className="hero-location">
+      <div>
+        <span className="hero-location-label">CURRENT EDIT</span>
+        <strong>GOA, INDIA</strong>
+      </div>
+
+      <span className="hero-coordinates">
+        15° N · 73° E
+      </span>
+    </div>
+
+    <div className="hero-index">
+      01
+    </div>
+  </div>
+</section>
+
+      <section className="intro-section">
+        <div>
+          <p className="eyebrow">TRAVEL, CURATED</p>
+        </div>
+
+        <div className="intro-text">
+          <h2>
+            Not every journey
+            <br />
+            needs a reason.
+          </h2>
+
+          <p>
+            TravelBuddy combines human curiosity with intelligent
+            planning. Start with a place, a feeling, a weekend or
+            simply a question. We'll help turn it into somewhere
+            you can actually go.
+          </p>
+
+          <button type="button" className="primary-button" onClick={onPlan}>
+            PLAN YOUR TRIP <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section className="how-it-works-section" aria-labelledby="how-it-works-heading">
+        <div className="how-it-works-heading">
+          <p className="eyebrow">THE PRODUCT, SIMPLY</p>
+          <h2 id="how-it-works-heading">HOW TRAVELBUDDY WORKS</h2>
+        </div>
+
+        <ol className="how-it-works-steps">
+          <li>
+            <span className="how-it-works-number">01</span>
+            <h3>TELL US</h3>
+            <p>Describe where you want to go and what kind of journey you have in mind.</p>
+          </li>
+          <li>
+            <span className="how-it-works-number">02</span>
+            <h3>WE UNDERSTAND</h3>
+            <p>TravelBuddy interprets your request and combines it with relevant live travel data.</p>
+          </li>
+          <li>
+            <span className="how-it-works-number">03</span>
+            <h3>WE BUILD</h3>
+            <p>Your preferences become a structured, personalized itinerary.</p>
+          </li>
+        </ol>
+
+        <p className="how-it-works-flow">NATURAL LANGUAGE → AI PLANNING → LIVE DATA → ITINERARY</p>
+      </section>
+
+    <section id="journal" className="journal-section">
+  <div className="journal-heading">
+    <div>
+      <p className="eyebrow">THE JOURNAL</p>
+
+      <h2>
+        Stories worth
+        <br />
+        <em>travelling for.</em>
+      </h2>
+    </div>
+
+    <div className="journal-intro">
+      <p>
+        Places, perspectives and small reasons to leave
+        the familiar behind.
+      </p>
+
+      <span>03 STORIES / 01 COLLECTION</span>
+    </div>
+  </div>
+
+  <div className="journal-grid">
+    {stories.map((story, index) => (
+      <article
+        key={story.title}
+        className={`journal-story ${
+          index === 0 ? "journal-story-featured" : ""
+        }`}
+      >
+        <div className="journal-image-wrap">
+          <img
+            src={story.image}
+            alt={story.title}
+            className="journal-image"
+            loading="lazy"
+          />
+
+          <span className="journal-image-index">
+            0{index + 1}
+          </span>
+        </div>
+
+        <div className="journal-story-meta">
+          <span>{story.category}</span>
+          <span>TRAVELBUDDY EDIT</span>
+        </div>
+
+        <h3>{story.title}</h3>
+
+        <p>{story.description}</p>
+
+        <button
+          type="button"
+          className="story-link"
+          onClick={onPlan}
+        >
+          Explore the journey
+          <span aria-hidden="true">→</span>
+        </button>
+      </article>
+    ))}
+  </div>
+</section>
+     <section id="destinations" className="destination-section">
+  <div className="destination-heading">
+    <div>
+      <p className="eyebrow">PLACES TO BEGIN</p>
+
+      <h2>
+        Somewhere
+        <br />
+        <em>new, perhaps.</em>
+      </h2>
+    </div>
+
+    <div className="destination-heading-copy">
+      <p>
+        A few places to spark an idea. Choose one,
+        and TravelBuddy will take it from there.
+      </p>
+
+      <span>06 DESTINATIONS / INDIA + BEYOND</span>
+    </div>
+  </div>
+
+  <div className="destination-editorial-grid">
+    {destinations.map((destination, index) => (
+      <button
+        type="button"
+        key={destination.name}
+        className={`destination-editorial-card ${
+          index === 0 ? "destination-featured" : ""
+        }`}
+        onClick={onPlan}
+      >
+        <div className="destination-image-wrap">
+          <img
+            src={destination.image}
+            alt={`${destination.name}, ${destination.country}`}
+            loading="lazy"
+          />
+
+          <span className="destination-image-shade" />
+
+          <span className="destination-number">
+            0{index + 1}
+          </span>
+
+          <span className="destination-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </div>
+
+        <span className="destination-editorial-label">
+          <small>{destination.country}</small>
+          <strong>{destination.name}</strong>
+        </span>
+      </button>
+    ))}
+  </div>
+
+  <div className="destination-footer">
+    <span>WHERE WILL YOU GO NEXT?</span>
+
+    <button type="button" className="primary-button destination-primary" onClick={onPlan}>
+      PLAN YOUR TRIP
+      <span aria-hidden="true">↗</span>
+    </button>
+  </div>
+</section>
+
+      <section className="closing-section">
+        <div className="closing-image-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1800&q=90"
+            alt="Mountain landscape"
+            loading="lazy"
+          />
+        </div>
+
+        <div className="closing-copy">
+          <p className="eyebrow">YOUR NEXT CHAPTER</p>
+
+          <h2>
+            The world is
+            <br />
+            waiting.
+          </h2>
+
+          <p>
+            You don't need to know exactly where you're going.
+            Start with an idea.
+          </p>
+
+          <button type="button" className="primary-button" onClick={onPlan}>
+            BUILD MY ITINERARY
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <div className="site-footer-main">
+          <div className="footer-intro">
+            <div className="footer-brand">TRAVELBUDDY</div>
+            <p>AI-POWERED TRAVEL PLANNING<br />FROM IDEA TO ITINERARY.</p>
+          </div>
+
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <div>
+              <p className="footer-heading">EXPLORE</p>
+              <a href="#journal">JOURNAL</a>
+              <a href="#destinations">DESTINATIONS</a>
+              <button type="button" className="primary-button footer-plan" onClick={onPlan}>PLAN A TRIP</button>
+            </div>
+            <div>
+              <p className="footer-heading">CONNECT</p>
+              <a href="https://github.com/ankit8github" target="_blank" rel="noreferrer" aria-label="TravelBuddy on GitHub">GITHUB</a>
+              <a href="https://www.linkedin.com/in/ankitkashyap01/" target="_blank" rel="noreferrer" aria-label="Ankit Kashyap on LinkedIn">LINKEDIN</a>
+              <a href="mailto:ankit.kashyap0221@gmail.com" aria-label="Email Ankit Kashyap">EMAIL</a>
+            </div>
+          </nav>
+        </div>
+
+        <div className="site-footer-bottom">
+          <span>© 2026 TRAVELBUDDY</span>
+          <span>BUILT BY ANKIT KASHYAP</span>
+        </div>
+      </footer>
+
+      <button
+        type="button"
+        className="floating-planner primary-button"
+        onClick={onPlan}
+        aria-label="Plan your trip"
+      >
+        <span>PLAN YOUR TRIP</span>
+        <span>↗</span>
+      </button>
+    </div>
+  );
+}
+
 function AuthScreen({
   onAuthenticated,
+  onBack,
 }: {
   onAuthenticated: (user: User) => void;
+  onBack: () => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -43,17 +523,15 @@ function AuthScreen({
     setLoading(true);
 
     try {
-      const user =
+      const authenticatedUser =
         mode === "login"
           ? await login(email.trim(), password)
           : await register(email.trim(), password);
 
-      onAuthenticated(user);
+      onAuthenticated(authenticatedUser);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Authentication failed.",
+        err instanceof Error ? err.message : "Authentication failed.",
       );
     } finally {
       setLoading(false);
@@ -61,117 +539,120 @@ function AuthScreen({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-slate-800/80 border border-slate-600/50 p-7 shadow-xl">
-        <div className="mb-7 text-center">
-          <h1 className="font-display font-bold text-3xl text-white tracking-tight">
-            TravelBuddy
-          </h1>
+    <div className="auth-page">
+      <button type="button" className="auth-back" onClick={onBack}>
+        ← Back to TravelBuddy
+      </button>
 
-          <p className="text-sand-400 mt-1">
-            Your AI Travel Planner
+      <div className="auth-layout">
+        <div className="auth-image">
+          <img
+            src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=90"
+            alt="Mountain lake landscape"
+          />
+
+          <div className="auth-image-copy">
+            <p>YOUR JOURNEY</p>
+            <h1>Keep the places you discover.</h1>
+          </div>
+        </div>
+
+        <div className="auth-form-panel">
+          <p className="eyebrow">TRAVELBUDDY</p>
+
+          <h2>
+            {mode === "login"
+              ? "Welcome back."
+              : "Begin your journey."}
+          </h2>
+
+          <p className="auth-description">
+            {mode === "login"
+              ? "Continue planning the places that matter to you."
+              : "Create an account when you're ready to save your journeys."}
+          </p>
+
+          <div className="auth-tabs">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+              }}
+              className={mode === "login" ? "active" : ""}
+            >
+              Sign in
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode("register");
+                setError(null);
+              }}
+              className={mode === "register" ? "active" : ""}
+            >
+              Create account
+            </button>
+          </div>
+
+          <form onSubmit={submit} className="auth-form">
+            <label>
+              Email
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                disabled={loading}
+              />
+            </label>
+
+            <label>
+              Password
+              <input
+                type="password"
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={
+                  mode === "register"
+                    ? "At least 8 characters"
+                    : "Your password"
+                }
+                disabled={loading}
+              />
+            </label>
+
+            {error && <div className="auth-error">{error}</div>}
+
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={!email.trim() || !password || loading}
+            >
+              {loading
+                ? "Please wait..."
+                : mode === "login"
+                  ? "Continue"
+                  : "Create account"}
+            </button>
+          </form>
+
+          <p className="auth-note">
+            Google sign-in can be added next without changing this
+            authentication architecture.
           </p>
         </div>
-
-        <div className="flex rounded-xl bg-slate-900/60 p-1 mb-6">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setError(null);
-            }}
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
-              mode === "login"
-                ? "bg-slate-700 text-white"
-                : "text-sand-400"
-            }`}
-          >
-            Login
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMode("register");
-              setError(null);
-            }}
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
-              mode === "register"
-                ? "bg-slate-700 text-white"
-                : "text-sand-400"
-            }`}
-          >
-            Create account
-          </button>
-        </div>
-
-        <form onSubmit={submit} className="space-y-4">
-          <div>
-            <label className="block text-sm text-sand-300 mb-1.5">
-              Email
-            </label>
-
-            <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl bg-slate-900/70 border border-slate-600/60 text-white px-3 py-3 outline-none focus:ring-2 focus:ring-wander-500/50"
-              placeholder="you@example.com"
-              disabled={loading}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-sand-300 mb-1.5">
-              Password
-            </label>
-
-            <input
-              type="password"
-              autoComplete={
-                mode === "login"
-                  ? "current-password"
-                  : "new-password"
-              }
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl bg-slate-900/70 border border-slate-600/60 text-white px-3 py-3 outline-none focus:ring-2 focus:ring-wander-500/50"
-              placeholder={
-                mode === "register"
-                  ? "At least 8 characters"
-                  : "Your password"
-              }
-              disabled={loading}
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-xl bg-red-900/30 border border-red-500/50 text-red-200 px-4 py-3 text-sm">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={!email.trim() || !password || loading}
-            className="w-full rounded-xl bg-wander-500 hover:bg-wander-400 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-3 transition-colors"
-          >
-            {loading
-              ? "Please wait…"
-              : mode === "login"
-                ? "Login"
-                : "Create account"}
-          </button>
-        </form>
       </div>
     </div>
   );
 }
 
-function formatSessionLabel(
-  session: ConversationSession,
-): string {
+function formatSessionLabel(session: ConversationSession): string {
   if (session.destination && session.duration_days) {
     return `${session.destination} · ${session.duration_days} days`;
   }
@@ -183,39 +664,32 @@ function formatSessionLabel(
   return "New conversation";
 }
 
-function App() {
-  const [user, setUser] = useState<User | null>(null);
-
-  const [authChecking, setAuthChecking] = useState(true);
-
+function PlannerApp({
+  user,
+  onLogout,
+  onBackToHome,
+}: {
+  user: User;
+  onLogout: () => void;
+  onBackToHome: () => void;
+}) {
   const [messages, setMessages] = useState<Message[]>([]);
-
   const [input, setInput] = useState("");
-
   const [loading, setLoading] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
 
-  const [sessions, setSessions] = useState<
-    ConversationSession[]
-  >([]);
-
-  const [sessionsLoading, setSessionsLoading] =
-    useState(false);
-
-  const [selectedSessionId, setSelectedSessionId] = useState<
-    string | null
-  >(null);
+  const [sessions, setSessions] = useState<ConversationSession[]>([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
+    null,
+  );
 
   const bottomRef = useRef<HTMLDivElement>(null);
-
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const loadSessionMessages = async (
-    sessionId: string,
-  ) => {
+
+  const loadSessionMessages = async (sessionId: string) => {
     try {
-      const loadedMessages =
-        await getSessionMessages(sessionId);
+      const loadedMessages = await getSessionMessages(sessionId);
 
       setMessages(
         loadedMessages.map((message) => ({
@@ -237,10 +711,6 @@ function App() {
   const getSessionStorageKey = (userId: string) =>
     `travelbuddy_session_${userId}`;
 
-  /*
-   * Load the authenticated user's conversations from the
-   * backend. PostgreSQL is the source of truth.
-   */
   const refreshSessions = async (
     userId: string,
     preferredSessionId?: string | null,
@@ -249,45 +719,25 @@ function App() {
 
     try {
       const loadedSessions = await getSessions();
-
       setSessions(loadedSessions);
 
       const storageKey = getSessionStorageKey(userId);
-
-      const storedSessionId =
-        localStorage.getItem(storageKey);
+      const storedSessionId = localStorage.getItem(storageKey);
 
       const desiredSessionId =
-        preferredSessionId ??
-        storedSessionId ??
-        null;
+        preferredSessionId ?? storedSessionId ?? null;
 
       const matchingSession = desiredSessionId
-        ? loadedSessions.find(
-            (session) => session.id === desiredSessionId,
-          )
+        ? loadedSessions.find((session) => session.id === desiredSessionId)
         : undefined;
 
-      /*
-       * If the previously selected session still belongs to
-       * this authenticated user, restore it.
-       *
-       * Otherwise select the most recently active session.
-       */
-      const nextSession =
-        matchingSession ??
-        loadedSessions[0] ??
-        null;
-
+      const nextSession = matchingSession ?? loadedSessions[0] ?? null;
       const nextSessionId = nextSession?.id ?? null;
 
       setSelectedSessionId(nextSessionId);
 
       if (nextSessionId) {
-        localStorage.setItem(
-          storageKey,
-          nextSessionId,
-        );
+        localStorage.setItem(storageKey, nextSessionId);
         await loadSessionMessages(nextSessionId);
       } else {
         localStorage.removeItem(storageKey);
@@ -300,91 +750,34 @@ function App() {
     }
   };
 
-  /*
-   * Authentication bootstrap.
-   *
-   * The HttpOnly tb_auth cookie is the authentication source.
-   * We then retrieve this user's sessions from PostgreSQL.
-   */
   useEffect(() => {
-    let cancelled = false;
-
-    getCurrentUser()
-      .then(async (currentUser) => {
-        if (cancelled) {
-          return;
-        }
-
-        setUser(currentUser);
-
-        if (currentUser) {
-          try {
-            await refreshSessions(currentUser.id);
-          } catch (err) {
-            if (!cancelled) {
-              setError(
-                err instanceof Error
-                  ? err.message
-                  : "Could not load your trips.",
-              );
-            }
-          }
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Could not check login state.",
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setAuthChecking(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({
-      behavior: "smooth",
+    refreshSessions(user.id).catch((err) => {
+      setError(
+        err instanceof Error ? err.message : "Could not load your trips.",
+      );
     });
+  }, [user.id]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  /*
-   * Select an existing conversation.
-   *
-   * Messages belong to the previously selected conversation,
-   * so clear the visible chat when switching sessions.
-   */
-  const handleSessionChange = async (
-    nextSessionId: string,
-  ) => {
-    if (!user || loading) {
+  const handleSessionChange = async (nextSessionId: string) => {
+    if (loading) {
       return;
     }
 
     setSelectedSessionId(nextSessionId);
 
-    localStorage.setItem(
-      getSessionStorageKey(user.id),
-      nextSessionId,
-    );
+    localStorage.setItem(getSessionStorageKey(user.id), nextSessionId);
 
     setMessages([]);
     setError(null);
     setInput("");
 
     await loadSessionMessages(nextSessionId);
-
     inputRef.current?.focus();
-  }; 
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -397,8 +790,8 @@ function App() {
 
     setError(null);
 
-    setMessages((m) => [
-      ...m,
+    setMessages((current) => [
+      ...current,
       {
         id: crypto.randomUUID(),
         role: "user",
@@ -416,63 +809,31 @@ function App() {
         selectedSessionId,
       );
 
-      /*
-       * The backend may create a new session when this was
-       * a brand-new trip. The returned session_id therefore
-       * becomes the canonical selected conversation.
-       */
       setSelectedSessionId(session_id);
 
-      if (user) {
-        localStorage.setItem(
-          getSessionStorageKey(user.id),
-          session_id,
-        );
+      localStorage.setItem(
+        getSessionStorageKey(user.id),
+        session_id,
+      );
+      setMessages((current) => [
+  ...current,
+  {
+    id: crypto.randomUUID(),
+    role: "assistant",
+    content: answer,
+    timestamp: new Date(),
+  },
+]);
 
-        /*
-         * Refresh metadata so a newly-created trip appears
-         * immediately in the trip selector and an updated
-         * version is reflected after modifications.
-         *
-         * refreshSessions() also reloads the persisted
-         * conversation history from PostgreSQL.
-         */
-        await refreshSessions(user.id, session_id);
-      } else {
-        setMessages((m) => [
-          ...m,
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            content:
-              typeof answer === "string"
-                ? answer
-                : JSON.stringify(answer, null, 2),
-            timestamp: new Date(),
-          },
-        ]);
-      }
+      await refreshSessions(user.id, session_id);
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Something went wrong.";
+        err instanceof Error ? err.message : "Something went wrong.";
 
       if (/not authenticated/i.test(message)) {
-        if (user) {
-          localStorage.removeItem(
-            getSessionStorageKey(user.id),
-          );
-        }
-
-        setUser(null);
-        setSessions([]);
-        setSelectedSessionId(null);
-        setMessages([]);
-
-        setError(
-          "Your login session has expired. Please log in again.",
-        );
+        localStorage.removeItem(getSessionStorageKey(user.id));
+        setError("Your login session has expired. Please sign in again.");
+        onLogout();
       } else {
         setError(message);
       }
@@ -482,21 +843,12 @@ function App() {
     }
   };
 
-  /*
-   * New trip does NOT delete the old trip.
-   *
-   * It simply starts a new conversation. The next /query
-   * request is sent with session_id = null, causing the
-   * backend to create a new session.
-   */
   const handleNewTrip = () => {
-    if (!user || loading) {
+    if (loading) {
       return;
     }
 
-    localStorage.removeItem(
-      getSessionStorageKey(user.id),
-    );
+    localStorage.removeItem(getSessionStorageKey(user.id));
 
     setSelectedSessionId(null);
     setMessages([]);
@@ -506,262 +858,438 @@ function App() {
     inputRef.current?.focus();
   };
 
-  const handleLogout = async () => {
-    if (loading) {
-      return;
-    }
-
-    try {
-      await logout();
-    } finally {
-      if (user) {
-        localStorage.removeItem(
-          getSessionStorageKey(user.id),
-        );
-      }
-
-      setUser(null);
-      setSessions([]);
-      setSelectedSessionId(null);
-      setMessages([]);
-      setError(null);
-    }
-  };
-
-  if (authChecking) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-sand-300">
-        Checking your session…
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <AuthScreen
-        onAuthenticated={async (authenticatedUser) => {
-          setUser(authenticatedUser);
-          setMessages([]);
-          setError(null);
-
-          try {
-            await refreshSessions(
-              authenticatedUser.id,
-            );
-          } catch (err) {
-            setError(
-              err instanceof Error
-                ? err.message
-                : "Could not load your trips.",
-            );
-          }
-        }}
-      />
-    );
-  }
-
   const selectedSession = sessions.find(
     (session) => session.id === selectedSessionId,
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-      <header className="flex-shrink-0 border-b border-slate-700/50 bg-slate-900/80 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h1 className="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight">
-                TravelBuddy
-              </h1>
+  <div className="planner-page">
+    <header className="planner-header">
+      <div className="planner-header-start">
+        <button
+          type="button"
+          className="planner-back-button"
+          onClick={onBackToHome}
+        >
+          <span aria-hidden="true">←</span>
+          Back
+        </button>
 
-              <p className="text-sand-400 text-sm sm:text-base mt-0.5">
-                Your AI Travel Planner
-              </p>
+        <button
+          type="button"
+          className="planner-brand"
+          onClick={onBackToHome}
+        >
+          <img
+            className="planner-brand-logo"
+            src="/travelbuddy-logo.png"
+            alt="TRAVELBUDDY"
+          />
+        </button>
+      </div>
+
+      <div className="planner-header-center">
+        <span className="planner-header-status">
+          {selectedSession
+            ? formatSessionLabel(selectedSession)
+            : "New journey"}
+        </span>
+      </div>
+
+      <div className="planner-header-actions">
+        <button
+          type="button"
+          className="planner-header-button"
+          onClick={handleNewTrip}
+          disabled={loading}
+        >
+          <span>+</span>
+          New trip
+        </button>
+
+        <button
+          type="button"
+          className="planner-header-button"
+          onClick={onLogout}
+        >
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main className="planner-workspace">
+      <aside className="planner-sidebar">
+        <div className="planner-sidebar-top">
+          <p className="eyebrow">YOUR JOURNEYS</p>
+
+          <button
+            type="button"
+            className="planner-new-trip"
+            onClick={handleNewTrip}
+            disabled={loading}
+          >
+            <span>+</span>
+            Start a new trip
+          </button>
+        </div>
+
+        <div className="planner-session-list">
+          {sessionsLoading ? (
+            <div className="planner-sidebar-loading">
+              Loading journeys...
             </div>
-
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:block text-xs text-sand-500 truncate max-w-48">
-                {user.email}
-              </span>
-
-              <button
-                onClick={handleNewTrip}
-                disabled={loading}
-                className="flex-shrink-0 text-sm px-3 py-1.5 rounded-lg border border-slate-600/50 text-sand-300 hover:text-white hover:border-slate-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                New conversation
-              </button>
-
-              <button
-                onClick={handleLogout}
-                disabled={loading}
-                className="flex-shrink-0 text-sm px-3 py-1.5 rounded-lg border border-slate-600/50 text-sand-300 hover:text-white hover:border-slate-500 disabled:opacity-50 transition-colors"
-              >
-                Logout
-              </button>
+          ) : sessions.length === 0 ? (
+            <div className="planner-sidebar-empty">
+              <span>No saved journeys yet.</span>
+              <small>
+                Your first trip will appear here automatically.
+              </small>
             </div>
+          ) : (
+            sessions.map((session, index) => {
+              const active = session.id === selectedSessionId;
+
+              return (
+                <button
+                  type="button"
+                  key={session.id}
+                  className={`planner-session ${
+                    active ? "active" : ""
+                  }`}
+                  onClick={() => handleSessionChange(session.id)}
+                  disabled={loading}
+                >
+                  <span className="planner-session-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <span className="planner-session-copy">
+                    <strong>
+                      {session.destination || "Untitled journey"}
+                    </strong>
+
+                    <small>
+                      {session.duration_days
+                        ? `${session.duration_days} days`
+                        : "Conversation"}
+                      {session.version
+                        ? ` · v${session.version}`
+                        : ""}
+                    </small>
+                  </span>
+
+                  <span className="planner-session-arrow">
+                    →
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        <div className="planner-sidebar-footer">
+          <span>TRAVELBUDDY</span>
+          <small>INTELLIGENT TRAVEL PLANNING</small>
+        </div>
+      </aside>
+
+      <section className="planner-canvas">
+        <div className="planner-canvas-inner">
+          <div className="planner-intro">
+            <p className="eyebrow">YOUR JOURNEY</p>
+
+            <h1>
+              Where will you
+              <br />
+              <em>go next?</em>
+            </h1>
+
+            <p>
+              Tell TravelBuddy what you're imagining.
+              <br />
+              We'll take it from there.
+            </p>
           </div>
 
-          {sessions.length > 0 && (
-            <div className="mt-4">
-              <label className="block text-xs text-sand-500 mb-1.5">
-                My trips
-              </label>
+          {selectedSession && (
+            <div className="planner-current-trip">
+              <span className="planner-current-trip-label">
+                CURRENT JOURNEY
+              </span>
 
-              <select
-                value={selectedSessionId ?? ""}
-                onChange={(e) =>
-                  handleSessionChange(e.target.value)
-                }
-                disabled={loading || sessionsLoading}
-                className="w-full rounded-xl bg-slate-800 border border-slate-600/60 text-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-wander-500/50 disabled:opacity-50"
-              >
-                {sessions.map((session) => (
-                  <option
-                    key={session.id}
-                    value={session.id}
-                  >
-                    {formatSessionLabel(session)}
-                    {session.version
-                      ? ` · v${session.version}`
-                      : ""}
-                  </option>
-                ))}
-              </select>
+              <strong>
+                {formatSessionLabel(selectedSession)}
+              </strong>
 
-              {selectedSession && (
-                <p className="text-xs text-sand-500 mt-1.5">
-                  {selectedSession.is_active
-                    ? "Active trip"
-                    : "Conversation without an active trip"}
-                </p>
+              {selectedSession.version && (
+                <span>
+                  VERSION {selectedSession.version}
+                </span>
               )}
             </div>
           )}
 
-          {sessions.length === 0 && (
-            <div className="mt-4 rounded-xl bg-slate-800/60 border border-slate-700/50 px-3 py-2.5 text-sm text-sand-400">
-              No trips yet. Plan your first trip below.
-            </div>
-          )}
-        </div>
-      </header>
+          <div className="planner-conversation">
+            {messages.length === 0 && !loading && (
+              <div className="planner-empty">
+                <span className="planner-empty-mark">✦</span>
 
-      <main className="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 sm:px-6 py-6">
-        {messages.length === 0 &&
-          !loading &&
-          !selectedSession && (
-            <p className="text-sand-400 text-center text-base sm:text-lg mb-4">
-              Welcome back. Where would you like to travel?
-            </p>
-          )}
+                <p>
+                  {selectedSession
+                    ? `Continue exploring ${formatSessionLabel(
+                        selectedSession,
+                      )}.`
+                    : "Start with a destination, a feeling, or simply an idea."}
+                </p>
 
-        {messages.length === 0 &&
-          !loading &&
-          selectedSession && (
-            <p className="text-sand-400 text-center text-sm sm:text-base mb-4">
-              {formatSessionLabel(selectedSession)}
-              {" · "}
-              Ask me to show or modify this trip.
-            </p>
-          )}
+                <div className="planner-suggestions">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInput(
+                        "Plan a relaxed 3-day trip to Goa.",
+                      )
+                    }
+                  >
+                    A relaxed Goa escape
+                  </button>
 
-        <div className="flex-1 space-y-6 pb-4">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${
-                msg.role === "user"
-                  ? "justify-end"
-                  : "justify-start"
-              }`}
-            >
-              <div
-                className={`max-w-[90%] sm:max-w-[85%] rounded-2xl px-4 py-3 ${
-                  msg.role === "user"
-                    ? "bg-wander-600 text-white"
-                    : "bg-slate-700/60 text-sand-200 border border-slate-600/50"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInput(
+                        "Plan a 5-day cultural trip to Rajasthan.",
+                      )
+                    }
+                  >
+                    Rajasthan, slowly
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInput(
+                        "Plan a 7-day trip to Japan.",
+                      )
+                    }
+                  >
+                    A week in Japan
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {messages.map((message) => (
+              <article
+                key={message.id}
+                className={`planner-message ${
+                  message.role === "user"
+                    ? "planner-message-user"
+                    : "planner-message-assistant"
                 }`}
               >
-                {msg.role === "user" ? (
-                  <p className="whitespace-pre-wrap break-words">
-                    {msg.content}
-                  </p>
-                ) : (
-                  <div className="chat-markdown prose prose-invert max-w-none">
+                <div className="planner-message-meta">
+                  <span>
+                    {message.role === "user"
+                      ? "YOU"
+                      : "TRAVELBUDDY"}
+                  </span>
+
+                  <time>
+                    {message.timestamp.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                </div>
+
+                <div className="planner-message-content">
+                  {message.role === "assistant" ? (
                     <ReactMarkdown>
-                      {msg.content}
+                      {message.content}
                     </ReactMarkdown>
-                  </div>
-                )}
+                  ) : (
+                    <p>{message.content}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+
+            {loading && (
+              <div className="planner-thinking">
+                <span className="planner-thinking-mark">✦</span>
+
+                <div>
+                  <span>TRAVELBUDDY</span>
+                  <p>Shaping your journey...</p>
+                </div>
               </div>
-            </div>
-          ))}
+            )}
 
-          {loading && (
-            <div className="flex justify-start">
-              <div className="bg-slate-700/60 border border-slate-600/50 rounded-2xl px-4 py-3 flex items-center gap-2 text-sand-400">
-                <span className="inline-block w-2 h-2 rounded-full bg-wander-400 animate-pulse" />
-
-                <span className="inline-block w-2 h-2 rounded-full bg-wander-400 animate-pulse [animation-delay:0.2s]" />
-
-                <span className="inline-block w-2 h-2 rounded-full bg-wander-400 animate-pulse [animation-delay:0.4s]" />
-
-                <span className="ml-1 text-sm">
-                  Planning your trip…
-                </span>
+            {error && (
+              <div className="planner-error">
+                <span>Something needs your attention.</span>
+                <p>{error}</p>
               </div>
+            )}
+
+            <div ref={bottomRef} />
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="planner-composer"
+          >
+            <div className="planner-composer-label">
+              <span>YOUR IDEA</span>
+              <span>
+                {input.length > 0
+                  ? `${input.length} characters`
+                  : "Press Enter to plan"}
+              </span>
             </div>
-          )}
+
+            <div className="planner-composer-row">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Tell me where you'd like to go..."
+                rows={2}
+                disabled={loading}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey
+                  ) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+              />
+
+              <button
+                type="submit"
+                disabled={!input.trim() || loading}
+                aria-label="Send travel request"
+              >
+                <span>→</span>
+              </button>
+            </div>
+
+            <div className="planner-composer-note">
+              TravelBuddy uses live travel information and
+              intelligent planning to shape your itinerary.
+            </div>
+          </form>
         </div>
+      </section>
+    </main>
+  </div>
+  );
+}
 
-        {error && (
-          <div className="rounded-xl bg-red-900/30 border border-red-500/50 text-red-200 px-4 py-3 text-sm mb-4">
-            {error}
-          </div>
-        )}
+function App() {
+  const [view, setView] = useState<View>("home");
+  const [user, setUser] = useState<User | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [showAuth, setShowAuth] = useState(false);
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex-shrink-0"
-        >
-          <div className="flex gap-2 items-end rounded-2xl bg-slate-800/80 border border-slate-600/50 p-2 focus-within:ring-2 focus-within:ring-wander-500/50 focus-within:border-wander-500/50 transition-all">
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey
-                ) {
-                  e.preventDefault();
-                  handleSubmit(e);
-                }
-              }}
-              placeholder={
-                selectedSession
-                  ? "e.g. Show my itinerary or make Day 1 cheaper"
-                  : "e.g. Plan a trip to Goa for 5 days"
-              }
-              rows={1}
-              className="flex-1 min-h-[44px] max-h-32 resize-none bg-transparent text-white placeholder-sand-500 px-3 py-2.5 outline-none rounded-xl"
-              disabled={loading}
-            />
+  useEffect(() => {
+    getCurrentUser()
+      .then((currentUser) => {
+        setUser(currentUser);
+      })
+      .catch(() => {
+        setUser(null);
+      })
+      .finally(() => {
+        setAuthChecking(false);
+      });
+  }, []);
 
-            <button
-              type="submit"
-              disabled={!input.trim() || loading}
-              className="flex-shrink-0 h-11 px-5 rounded-xl bg-wander-500 hover:bg-wander-400 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors"
-            >
-              Send
-            </button>
-          </div>
-        </form>
-      </main>
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      setView(event.state?.travelBuddyView === "planner" && user ? "planner" : "home");
+    };
 
-      <div ref={bottomRef} />
-    </div>
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [user]);
+
+  const openPlanner = () => {
+    if (user) {
+      window.history.pushState({ travelBuddyView: "planner" }, "");
+      setView("planner");
+    } else {
+      setShowAuth(true);
+    }
+  };
+
+  const openSignIn = () => {
+    setShowAuth(true);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      setUser(null);
+      setView("home");
+    }
+  };
+
+  const handleBackToHome = () => {
+    if (window.history.state?.travelBuddyView === "planner") {
+      window.history.back();
+    } else {
+      setView("home");
+    }
+  };
+
+  if (authChecking) {
+    return (
+      <div className="loading-page">
+        <span>TRAVELBUDDY</span>
+      </div>
+    );
+  }
+
+  if (showAuth && !user) {
+    return (
+      <AuthScreen
+        onBack={() => setShowAuth(false)}
+        onAuthenticated={(authenticatedUser) => {
+          setUser(authenticatedUser);
+          setShowAuth(false);
+          window.history.pushState({ travelBuddyView: "planner" }, "");
+          setView("planner");
+        }}
+      />
+    );
+  }
+
+  if (view === "planner" && user) {
+    return (
+      <PlannerApp
+        user={user}
+        onLogout={handleLogout}
+        onBackToHome={handleBackToHome}
+      />
+    );
+  }
+
+  return (
+    <>
+      <Header
+        user={user}
+        onPlan={openPlanner}
+        onSignIn={openSignIn}
+        onLogout={handleLogout}
+      />
+
+      <HomePage onPlan={openPlanner} />
+    </>
   );
 }
 

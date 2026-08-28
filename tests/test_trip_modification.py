@@ -309,3 +309,216 @@ def test_itinerary_retrieval_never_also_matches_as_a_modification():
     # would silently swallow a retrieval request as a (wrong) modification.
     for question in ["show my itinerary", "give me the updated itinerary", "show my current trip"]:
         assert match_trip_modification(question) is None
+def test_matches_day_focus_request():
+    intent = match_trip_modification(
+        "Change Day 1 to focus on historical places"
+    )
+
+    assert intent is not None
+    assert intent.kind == "day_focus"
+    assert intent.day_number == 1
+    assert intent.focus == "historical places"
+
+
+def test_day_focus_replaces_activities_but_preserves_restaurant_and_other_days():
+    plan = _plan_with_two_days()
+
+    candidates = [
+        {
+            "name": "Old Goa Heritage Church",
+            "lat": 15.5,
+            "lon": 73.9,
+            "address": "Old Goa, Goa, India",
+            "category": "tourism.sights",
+            "source": "geoapify",
+        },
+        {
+            "name": "Goa History Museum",
+            "lat": 15.49,
+            "lon": 73.91,
+            "address": "Goa, India",
+            "category": "tourism.museum",
+            "source": "geoapify",
+        },
+        {
+            "name": "Beach Walk",
+            "lat": 15.4,
+            "lon": 73.8,
+            "address": "Goa, India",
+            "category": "tourism.sights",
+            "source": "geoapify",
+        },
+    ]
+
+    intent = TripModificationIntent(
+        kind="day_focus",
+        day_number=1,
+        focus="historical places",
+    )
+
+    updated, summary = apply_trip_modification(
+        plan,
+        intent,
+        new_activity_candidates=candidates,
+    )
+
+    day1_names = [activity.title for activity in updated.days[0].activities]
+    day2_names = [activity.title for activity in updated.days[1].activities]
+
+    # Historical candidates replace the old sightseeing activity.
+    assert "Old Goa Heritage Church" in day1_names
+    assert "Goa History Museum" in day1_names
+    assert "Fort Aguada" not in day1_names
+
+    # Existing restaurant remains intact.
+    assert "Cafe X" in day1_names
+
+    # Day 2 remains completely untouched.
+    assert day2_names == ["Beach Walk"]
+
+    # The original plan is never mutated.
+    assert [a.title for a in plan.days[0].activities] == [
+        "Fort Aguada",
+        "Cafe X",
+    ]
+
+    assert "Day 1 updated" in summary
+    assert "historical" in summary
+    assert "Your updated itinerary is saved." in summary
+
+
+def test_day_focus_never_readds_place_already_used_elsewhere_in_trip():
+    plan = _plan_with_two_days()
+
+    candidates = [
+        {
+            "name": "Beach Walk",
+            "lat": 15.4,
+            "lon": 73.8,
+            "address": "Goa, India",
+            "category": "tourism.sights",
+            "source": "geoapify",
+        },
+        {
+            "name": "Heritage Museum",
+            "lat": 15.5,
+            "lon": 73.9,
+            "address": "Goa, India",
+            "category": "tourism.museum",
+            "source": "geoapify",
+        },
+    ]
+
+    intent = TripModificationIntent(
+        kind="day_focus",
+        day_number=1,
+        focus="historical places",
+    )
+
+    updated, _ = apply_trip_modification(
+        plan,
+        intent,
+        new_activity_candidates=candidates,
+    )
+
+    day1_names = [activity.title for activity in updated.days[0].activities]
+
+    assert "Beach Walk" not in day1_names
+    assert "Heritage Museum" in day1_names
+
+
+def test_day_focus_with_no_matching_candidates_is_a_clear_no_op():
+    plan = _plan_with_two_days()
+
+    candidates = [
+        {
+            "name": "Beach Walk",
+            "lat": 15.4,
+            "lon": 73.8,
+            "address": "Goa, India",
+            "category": "tourism.sights",
+            "source": "geoapify",
+        },
+    ]
+
+    intent = TripModificationIntent(
+        kind="day_focus",
+        day_number=1,
+        focus="historical places",
+    )
+
+    updated, summary = apply_trip_modification(
+        plan,
+        intent,
+        new_activity_candidates=candidates,
+    )
+
+    assert [a.title for a in updated.days[0].activities] == [
+        "Fort Aguada",
+        "Cafe X",
+    ]
+
+    assert updated.budget.total_estimated == plan.budget.total_estimated
+    assert "No changes were made." in summary
+
+
+def test_day_focus_with_unsupported_focus_is_a_clear_no_op():
+    plan = _plan_with_two_days()
+
+    intent = TripModificationIntent(
+        kind="day_focus",
+        day_number=1,
+        focus="underwater basket weaving",
+    )
+
+    updated, summary = apply_trip_modification(
+        plan,
+        intent,
+        new_activity_candidates=[],
+    )
+
+    assert [a.title for a in updated.days[0].activities] == [
+        "Fort Aguada",
+        "Cafe X",
+    ]
+
+    assert updated.budget.total_estimated == plan.budget.total_estimated
+    assert "supported travel focus" in summary
+
+
+def test_day_focus_recomputes_budget():
+    plan = _plan_with_two_days()
+
+    candidates = [
+        {
+            "name": "Heritage Museum",
+            "lat": 15.5,
+            "lon": 73.9,
+            "address": "Goa, India",
+            "category": "tourism.museum",
+            "source": "geoapify",
+        },
+    ]
+
+    intent = TripModificationIntent(
+        kind="day_focus",
+        day_number=1,
+        focus="historical places",
+    )
+
+    updated, _ = apply_trip_modification(
+        plan,
+        intent,
+        new_activity_candidates=candidates,
+    )
+
+    assert updated.budget.breakdown["activities_and_food"] == sum(
+        activity.estimated_cost or 0
+        for day in updated.days
+        for activity in day.activities
+    )
+
+    assert updated.budget.total_estimated == (
+        updated.budget.breakdown["accommodation"]
+        + updated.budget.breakdown["activities_and_food"]
+    )
