@@ -77,7 +77,11 @@ venv.bak/
 *.log
 *.db
 *.sqlite
-config.yaml
+
+# config/config.yaml is intentionally NOT ignored - it holds model
+# names/temperature/max_tokens only, no secrets (those live in .env, which
+# stays ignored below). Without this file tracked, a fresh clone can't start
+# at all: utils/config_loader.py has no fallback if it's missing.
 
 # API keys / credentials
 .env.local
@@ -137,3 +141,7 @@ site/
 .ropeproject
 .spyderproject
 .spyproject
+# TypeScript / Vite generated files
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts

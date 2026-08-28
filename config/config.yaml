@@ -1,0 +1,21 @@
+llm:
+  groq:
+    provider: "groq"
+    model: "qwen/qwen3.6-27b"
+    temperature: 0.7
+    max_tokens: 1500
+
+  gemini:
+    provider: "gemini"
+    model: "gemini-3.7-flash"
+    temperature: 0.7
+    max_tokens: 1500
+
+  ollama:
+    provider: "ollama"
+    # Any model you've pulled locally (`ollama pull <model>`). Must support
+    # tool calling for this app's agent loop to work - llama3.1 and qwen2.5
+    # are known-good choices. Overridable via the OLLAMA_MODEL env var.
+    model: "llama3.1:8b"
+    temperature: 0.7
+    max_tokens: 1500

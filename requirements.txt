@@ -1,3 +1,8 @@
+# pyproject.toml + uv.lock is the authoritative dependency source for this
+# project (run `uv sync` - see README). This file is kept only for people who
+# want a plain `pip install -r requirements.txt` path without installing uv;
+# it is hand-kept in sync with pyproject.toml and may lag behind it.
+
 # Core
 fastapi
 uvicorn
@@ -5,6 +10,7 @@ python-dotenv
 pydantic
 httpx
 requests
+pyyaml
 
 # LangChain Core
 langchain
@@ -12,18 +18,23 @@ langchain-core
 langchain-community
 langchain-experimental
 
-# LLM Integrations (CORRECT NAMES)
+# LLM Integrations
 langchain-groq
 langchain-google-genai
-langchain-openai
-langchain-google-community
+langchain-ollama
 langchain-tavily
-
-# LangGraph
-langgraph
 
 # Google Places extra
 langchain-google-community[places]
 
-# Local project install
--e .
+# LangGraph
+langgraph
+
+# Trip persistence (PERSISTENT STRUCTURED TRIP STATE milestone)
+sqlalchemy>=2.0
+psycopg2-binary
+alembic
+
+# Dev / testing
+pytest
+pytest-asyncio

@@ -1,9 +1,46 @@
 [project]
 name = "ai-trip-planner"
 version = "0.1.0"
-description = "Add your description here"
+description = "TravelBuddy - an agentic AI trip planner. FastAPI + LangGraph backend that orchestrates weather, place-search, currency, and expense tools to generate detailed travel itineraries."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "pandas>=3.0.0",
+    "fastapi",
+    "uvicorn",
+    "python-dotenv",
+    "pydantic",
+    "httpx",
+    "requests",
+    "pyyaml",
+    "langchain",
+    "langchain-core",
+    "langchain-community",
+    "langchain-experimental",
+    "langchain-groq",
+    "langchain-google-genai",
+    "langchain-ollama",
+    "langchain-google-community[places]",
+    "langchain-tavily",
+    "langgraph",
+    "sqlalchemy>=2.0",
+    "psycopg2-binary",
+    "alembic",
+    "email-validator>=2.3.0",
+    "bcrypt>=5.0.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
+# This project is run directly from the repo root (uvicorn main:app) - it is
+# not meant to be built/installed as a distributable package, so tell uv not
+# to try to build one. This avoids needing a [build-system] section / setup.py.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
